@@ -1,0 +1,411 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.class_name }} - 产品详情</title>
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1/css/bootstrap.min.css' %}">
+    <script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            padding: 20px 0;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin: 0 auto;
+            padding: 30px;
+            max-width: 1200px;
+        }
+        
+        .page-header {
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .page-header h1 {
+            color: #333;
+            font-weight: 700;
+        }
+        
+        .page-header small {
+            color: #667eea;
+        }
+        
+        .nav-pills > li > a {
+            color: #555;
+            border-radius: 25px;
+            padding: 10px 20px;
+            margin-right: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-pills > li > a:hover,
+        .nav-pills > li.active > a {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        /* 产品卡片 */
+        .product-detail-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            color: white;
+            text-align: center;
+        }
+        
+        .product-icon {
+            font-size: 80px;
+            margin-bottom: 15px;
+        }
+        
+        .product-name {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .product-id {
+            opacity: 0.8;
+            font-size: 14px;
+        }
+        
+        .product-body {
+            padding: 30px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .info-item {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .info-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-label {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-label .icon {
+            font-size: 18px;
+        }
+        
+        .info-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .status-sold {
+            background: linear-gradient(135deg, #cce5ff 0%, #b8daff 100%);
+            color: #004085;
+        }
+        
+        .status-fresh {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+        }
+        
+        .status-expired {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+        }
+        
+        .btn-back {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        
+        /* 图表面板 */
+        .chart-panel {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            height: 100%;
+        }
+        
+        .chart-header {
+            background: linear-gradient(135deg, #00c6fb 0%, #005bea 100%);
+            padding: 20px 25px;
+            color: white;
+        }
+        
+        .chart-header h4 {
+            margin: 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-body {
+            padding: 25px;
+        }
+        
+        .no-data-hint {
+            color: #999;
+            font-size: 14px;
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* 页脚 */
+        .footer-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .footer-section p {
+            margin: 5px 0;
+            opacity: 0.9;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .product-icon {
+                font-size: 60px;
+            }
+            
+            .product-name {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <!-- 页头 -->
+        <div class="page-header">
+            <h1>🌊 晴海导航 <small>精准检索，放心食用每一口海产</small></h1>
+        </div>
+
+        <!-- 导航 -->
+        <ul class="nav nav-pills" style="margin-bottom: 25px;">
+            <li role="presentation"><a href="/home/homepage"><span class="glyphicon glyphicon-home"></span> 主页</a></li>
+            <li role="presentation"><a href="/seafood/foodpage"><span class="glyphicon glyphicon-tint"></span> 海产</a></li>
+            <li role="presentation"><a href="/aihelper/helperpage"><span class="glyphicon glyphicon-comment"></span> 智能助手</a></li>
+        </ul>
+
+        <!-- 主内容区 -->
+        <div class="row">
+            <!-- 产品信息卡片 -->
+            <div class="col-md-5">
+                <div class="product-detail-card">
+                    <div class="product-header">
+                        <div class="product-icon" id="productIcon">🐠</div>
+                        <div class="product-name">{{ product.class_name }}</div>
+                        <div class="product-id">产品编号: #{{ product.product_id }}</div>
+                    </div>
+                    <div class="product-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label"><span class="icon">⚖️</span> 重量</div>
+                                <div class="info-value">{{ product.quantity }} kg</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label"><span class="icon">📍</span> 产地坐标</div>
+                                <div class="info-value">{{ product.lat }}°, {{ product.lng }}°</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label"><span class="icon">📅</span> 生产日期</div>
+                                <div class="info-value">{{ product.production_time }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label"><span class="icon">⏰</span> 保质期至</div>
+                                <div class="info-value">{{ product.expiration_time }}</div>
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 25px;">
+                            <div class="info-label" style="justify-content: center;"><span class="icon">📦</span> 当前状态</div>
+                            {% if product.state %}
+                                <span class="status-badge status-sold">✅ 已售出</span>
+                            {% else %}
+                                {% now "Y-m-d" as current_date %}
+                                {% if product.expiration_time|date:"Y-m-d" < current_date %}
+                                    <span class="status-badge status-expired">⚠️ 已过期</span>
+                                {% else %}
+                                    <span class="status-badge status-fresh">🌿 新鲜可售</span>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        
+                        <div style="text-align: center;">
+                            <a href="/seafood/foodpage" class="btn btn-back">
+                                <span class="glyphicon glyphicon-arrow-left"></span> 返回列表
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 图表面板 -->
+            <div class="col-md-7">
+                <div class="chart-panel">
+                    <div class="chart-header">
+                        <h4><span>📈</span> 产地近期核污染指数趋势</h4>
+                    </div>
+                    <div class="chart-body">
+                        {{ radiation|json_script:"radiation" }}
+                        <canvas id="myChart2"></canvas>
+                        <div class="no-data-hint" id="noDataHint" style="display: none;">
+                            <span>⚠️</span> 该产地附近暂无污染监测数据
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer-section">
+            <p><strong>Copyright© 2024 All Rights Reserved.</strong></p>
+            <p>上海海事大学 · 信息工程学院</p>
+            <p>📍 上海市浦东新区海港大道1550号 | 📮 201306 | ☎️ 021-XXXXXXXX</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{% static 'plugins/bootstrap-3.4.1/js/bootstrap.min.js' %}"></script>
+    <script>
+        // 设置产品图标
+        var productName = "{{ product.class_name }}";
+        var icons = {
+            '虾': '🦐', '蟹': '🦀', '鱼': '🐟', '贝': '🐚',
+            '蚝': '🦪', '龙虾': '🦞', '章鱼': '🐙', '鱿鱼': '🦑',
+            '海参': '🥒', '海带': '🌿', '紫菜': '🌿'
+        };
+        var icon = '🐠';
+        for (var key in icons) {
+            if (productName.includes(key)) {
+                icon = icons[key];
+                break;
+            }
+        }
+        document.getElementById('productIcon').textContent = icon;
+
+        // 图表
+        var radiation_data = JSON.parse(document.getElementById('radiation').textContent);
+        
+        var labels = radiation_data.map(function(item) {
+            if (item.date) {
+                var d = new Date(item.date);
+                return (d.getMonth()+1) + '/' + d.getDate();
+            }
+            return '';
+        });
+        var dataValues = radiation_data.map(function(item) {
+            return item.count || 0;
+        });
+        
+        if (radiation_data.length === 0) {
+            document.getElementById('noDataHint').style.display = 'flex';
+            labels = ['暂无数据'];
+            dataValues = [0];
+        }
+        
+        const ctx2 = document.getElementById('myChart2');
+        var myChart2 = new Chart(ctx2, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '污染指数',
+                    data: dataValues,
+                    borderWidth: 3,
+                    fill: true,
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    borderColor: 'rgb(102, 126, 234)',
+                    tension: 0.4,
+                    pointBackgroundColor: 'white',
+                    pointBorderColor: 'rgb(102, 126, 234)',
+                    pointBorderWidth: 2,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: '污染指数' },
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    x: {
+                        title: { display: true, text: '日期' },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

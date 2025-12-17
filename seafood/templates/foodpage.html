@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海产列表 - 晴海导航</title>
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/foodpage.css' %}">
+    <script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
+</head>
+
+<body>
+    <div class="main-container">
+        <!-- 页头 -->
+        <div class="page-header">
+            <div class="row">
+                <div class="col-md-8">
+                    <h1>🌊 晴海导航 <small>精准检索，放心食用每一口海产</small></h1>
+                </div>
+                <div class="col-md-4 user-menu">
+                    <div class="dropdown">
+                        <button class="btn btn-user dropdown-toggle" type="button" data-toggle="dropdown">
+                            <span class="glyphicon glyphicon-user"></span>
+                            {% if user_name %}{{ user_name }}{% else %}访客{% endif %}
+                            <span class="caret"></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right">
+                            {% if user_name %}
+                            <li class="dropdown-header">👤 {{ user_name }}</li>
+                            <li class="divider"></li>
+                            <li><a href="/user/logout" class="logout-link"><span class="glyphicon glyphicon-log-out"></span> 退出登录</a></li>
+                            {% else %}
+                            <li class="dropdown-header">👋 欢迎访客</li>
+                            <li class="divider"></li>
+                            <li><a href="/user/login"><span class="glyphicon glyphicon-log-in"></span> 登录</a></li>
+                            <li><a href="/user/register"><span class="glyphicon glyphicon-edit"></span> 注册</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 导航 -->
+        <div class="nav-section">
+            <ul class="nav nav-pills">
+                <li role="presentation"><a href="/home/homepage"><span class="glyphicon glyphicon-home"></span> 主页</a></li>
+                <li role="presentation" class="active"><a href="/seafood/foodpage"><span class="glyphicon glyphicon-tint"></span> 海产</a></li>
+                <li role="presentation"><a href="/aihelper/helperpage"><span class="glyphicon glyphicon-comment"></span> 智能助手</a></li>
+            </ul>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-container">
+            <div class="stat-card total active" data-filter="all" onclick="filterByCard(this, 'all')">
+                <div class="stat-number" id="statTotal">0</div>
+                <div class="stat-label">总产品数</div>
+            </div>
+            <div class="stat-card sold" data-filter="sold" onclick="filterByCard(this, 'sold')">
+                <div class="stat-number" id="statSold">0</div>
+                <div class="stat-label">已售出</div>
+            </div>
+            <div class="stat-card unsold" data-filter="unsold" onclick="filterByCard(this, 'unsold')">
+                <div class="stat-number" id="statUnsold">0</div>
+                <div class="stat-label">待售中</div>
+            </div>
+            <div class="stat-card expired" data-filter="expired" onclick="filterByCard(this, 'expired')">
+                <div class="stat-number" id="statExpired">0</div>
+                <div class="stat-label">已过期</div>
+            </div>
+        </div>
+
+        <!-- 搜索和筛选 -->
+        <div class="filter-section">
+            <div class="search-box">
+                <span class="glyphicon glyphicon-search search-icon"></span>
+                <input type="text" class="form-control" id="searchInput" placeholder="搜索产品名称或生产日期...">
+            </div>
+            <div class="filter-select">
+                <select class="form-control" id="sortSelect">
+                    <option value="newest">最新生产</option>
+                    <option value="oldest">最早生产</option>
+                    <option value="quantity-high">数量最多</option>
+                    <option value="quantity-low">数量最少</option>
+                    <option value="name">按名称排序</option>
+                </select>
+            </div>
+            <div class="filter-select">
+                <select class="form-control" id="filterStatus">
+                    <option value="all">全部状态</option>
+                    <option value="unsold">待售中</option>
+                    <option value="sold">已售出</option>
+                    <option value="expired">已过期</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 产品列表 -->
+        <div class="product-section">
+            {{ response_data|json_script:"response_data" }}
+            <div class="product-grid" id="productGrid">
+                <!-- 产品卡片将由 JS 动态生成 -->
+            </div>
+        </div>
+
+        <!-- 分页 -->
+        <div class="pagination-container">
+            <nav aria-label="Page navigation">
+                <ul class="pagination" id="pagination"></ul>
+            </nav>
+            <div id="pageInfo"></div>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer-section">
+            <p><strong>Copyright© 2024 All Rights Reserved.</strong></p>
+            <p>上海海事大学 · 信息工程学院</p>
+            <p>📍 上海市浦东新区海港大道1550号 | 📮 201306 | ☎️ 021-XXXXXXXX</p>
+        </div>
+    </div>
+
+    <script src="{% static 'plugins/bootstrap-3.4.1/js/bootstrap.min.js' %}"></script>
+    <script src="{% static 'js/foodpage.js' %}"></script>
+</body>
+
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生选课系统 | 登录</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="welcome-container">
+        <img src="{{ url_for('static', filename='images/welcome.gif') }}" alt="Welcome" class="welcome-gif">
+    </div>
+
+    <div class="bg-layer"></div>
+    <div class="overlay-layer"></div>
+
+    <div class="login-card">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='images/smulogo.svg') }}" class="logo-img" alt="Logo" onerror="this.style.display='none'">
+        </div>
+        
+        <h1 id="form-title">学生选课系统</h1>
+
+        <form method="POST" id="authForm">
+            <input type="hidden" name="mode" id="modeInput" value="login">
+
+            <div class="input-group">
+                <input type="text" name="username" placeholder="用户名 / Username" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <input type="password" name="password" placeholder="密码 / Password" required>
+            </div>
+
+            <div id="register-expand-area">
+                <div class="select-wrapper">
+                    <select name="role" id="roleInput">
+                        <option value="" disabled selected>请选择身份 / Identity</option>
+                        <option value="student">我是学生 (Student)</option>
+                        <option value="teacher">我是教师 (Teacher)</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <input type="text" name="real_name" id="nameInput" placeholder="真实姓名 (用于验证)">
+                </div>
+
+                <div class="input-group">
+                    <input type="text" name="identity_id" id="idInput" placeholder="学号或工号 (用于验证)">
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn">立即登录</button>
+            
+            <div class="card-footer">
+                <span class="footer-text" id="toggleText">没有账号?</span>
+                <a href="javascript:void(0)" onclick="toggleMode()" id="toggleLink">首次激活/注册</a>
+            </div>
+
+        </form>
+
+        <div class="message-box">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+
+    <div class="waves-container">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+        viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+            <defs>
+                <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+            </defs>
+            <g class="parallax">
+                <use xlink:href="#gentle-wave" x="48" y="0" />
+                <use xlink:href="#gentle-wave" x="48" y="3" />
+                <use xlink:href="#gentle-wave" x="48" y="5" />
+                <use xlink:href="#gentle-wave" x="48" y="7" />
+            </g>
+        </svg>
+    </div>
+
+    <script>
+        let isRegisterMode = false;
+
+        function toggleMode() {
+            isRegisterMode = !isRegisterMode;
+
+            const expandArea = document.getElementById('register-expand-area');
+            const submitBtn = document.getElementById('submitBtn');
+            const toggleLink = document.getElementById('toggleLink');
+            const toggleText = document.getElementById('toggleText');
+            const modeInput = document.getElementById('modeInput');
+            const inputs = expandArea.querySelectorAll('input, select');
+
+            if (isRegisterMode) {
+                // 切换到注册模式
+                modeInput.value = "register"; // [修复] 更新模式
+                expandArea.classList.add('open'); 
+                submitBtn.textContent = "验证身份并注册";
+                toggleText.textContent = "已有账号?";
+                toggleLink.textContent = "直接登录";
+                
+                // 设为必填
+                inputs.forEach(input => input.required = true);
+            } else {
+                // 切换回登录模式
+                modeInput.value = "login"; // [修复] 更新模式
+                expandArea.classList.remove('open');
+                submitBtn.textContent = "立即登录";
+                toggleText.textContent = "没有账号?";
+                toggleLink.textContent = "首次激活/注册";
+                
+                // 取消必填
+                inputs.forEach(input => input.required = false);
+            }
+        }
+    </script>
+</body>
+</html>

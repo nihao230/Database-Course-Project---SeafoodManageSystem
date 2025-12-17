@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+
+# Django
+db.sqlite3
+.env
+
+# VSCode
+.vscode/
+
+# MySQL runtime / data
+data/mysql_manual/
+*.sock

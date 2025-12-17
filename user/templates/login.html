@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>晴海导航 | 登录</title>
+    <!-- 引入新样式 -->
+    <link rel="stylesheet" href="{% static 'css/login.style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="welcome-container">
+        <img src="{% static 'img/welcome.gif' %}" alt="Welcome" class="welcome-gif">
+    </div>
+
+    <div class="bg-layer"></div>
+    <div class="overlay-layer"></div>
+
+    <div class="login-card">
+        <div class="logo-container">
+            <img src="{% static 'img/smulogo.svg' %}" class="logo-img" alt="Logo" onerror="this.style.display='none'">
+        </div>
+        
+        <h1 id="form-title">晴海导航系统</h1>
+
+        <form method="POST" action="/user/login/">
+            {% csrf_token %}
+
+            <div class="input-group">
+                <!-- 直接使用 name="user_name" 对应 Django form -->
+                <input type="text" name="user_name" placeholder="用户名 / Username" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <input type="password" name="password" placeholder="密码 / Password" required>
+            </div>
+
+            <!-- 验证码区域 -->
+            <div class="input-group captcha-wrapper">
+                <!-- 手动渲染验证码字段，Django Simple Captcha 通常渲染为 input + img -->
+                <!-- 我们需要让它适应我们的样式，这里使用 CSS 强行调整 -->
+                {{ login_form.captcha }}
+            </div>
+
+            <button type="submit" id="submitBtn">立即登录</button>
+            
+            <div class="card-footer">
+                <span class="footer-text">没有账号?</span>
+                <a href="/user/register/">首次激活/注册</a>
+            </div>
+
+        </form>
+
+        <div class="message-box">
+            {% if message %}
+                <div class="message">{{ message }}</div>
+            {% endif %}
+            {% if login_form.errors %}
+                {% for field in login_form %}
+                    {% for error in field.errors %}
+                        <div class="message">{{ error }}</div>
+                    {% endfor %}
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="waves-container">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+        viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+            <defs>
+                <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+            </defs>
+            <g class="parallax">
+                <use xlink:href="#gentle-wave" x="48" y="0" />
+                <use xlink:href="#gentle-wave" x="48" y="3" />
+                <use xlink:href="#gentle-wave" x="48" y="5" />
+                <use xlink:href="#gentle-wave" x="48" y="7" />
+            </g>
+        </svg>
+    </div>
+
+</body>
+</html>

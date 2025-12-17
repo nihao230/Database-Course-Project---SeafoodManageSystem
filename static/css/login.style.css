@@ -1,0 +1,297 @@
+/* static/css/login.style.css */
+
+/* 引入高质感字体 */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+:root {
+    --primary-color: #4facfe;
+    --secondary-color: #00f2fe;
+    --glass-bg: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --text-color: #ffffff;
+    --blur-amount: 20px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    outline: none;
+}
+
+body {
+    font-family: 'Noto Sans SC', "Microsoft YaHei", sans-serif;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    background-color: #1a2a3a;
+}
+
+/* =========================================
+   [新增] 左上角 Welcome GIF 样式
+   ========================================= */
+.welcome-container {
+    position: absolute;
+    top: 30px;
+    left: 30px;
+    z-index: 100;
+    pointer-events: none;
+}
+
+.welcome-gif {
+    width: 180px;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* --- 响应式适配 --- */
+@media (max-width: 768px) {
+    .welcome-container {
+        top: 20px;
+        left: 20px;
+    }
+    
+    .welcome-gif {
+        width: 120px;
+        border-radius: 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .welcome-container {
+        top: 15px;
+        left: 15px;
+    }
+
+    .welcome-gif {
+        width: 90px;
+    }
+}
+
+
+/* --- 1. 背景层与蒙版 --- */
+.bg-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -3;
+    /* 修改图片路径 */
+    background-image: url('../img/smu_background.jpg');
+    background-size: cover;
+    background-position: center;
+    animation: breathe 30s infinite alternate ease-in-out;
+}
+
+.overlay-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    background: linear-gradient(to bottom, rgba(30, 40, 50, 0.7), rgba(10, 20, 30, 0.85));
+    backdrop-filter: blur(2px);
+}
+
+/* --- 2. 动态波浪动画 (CSS控制颜色) --- */
+.waves-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 15vh;
+    margin-bottom: -7px;
+    min-height: 100px;
+    max-height: 150px;
+    z-index: -1;
+}
+
+.parallax > use {
+    animation: move-forever 25s cubic-bezier(.55,.5,.45,.5) infinite;
+}
+.parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 7s; fill: rgba(255, 255, 255, 0.1); }
+.parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 10s; fill: rgba(255, 255, 255, 0.2); }
+.parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 13s; fill: rgba(255, 255, 255, 0.3); }
+.parallax > use:nth-child(4) { animation-delay: -5s; animation-duration: 20s; fill: rgba(255, 255, 255, 0.4); }
+
+
+/* --- 3. 登录卡片 --- */
+.login-card {
+    width: 420px;
+    padding: 50px 40px; 
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--blur-amount));
+    -webkit-backdrop-filter: blur(var(--blur-amount));
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    color: var(--text-color);
+    transition: all 0.5s ease-in-out;
+    animation: floatCard 6s ease-in-out infinite;
+}
+
+.logo-container img {
+    height: 70px;
+    margin-bottom: 20px;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+    transition: transform 0.4s;
+}
+.logo-container img:hover { transform: scale(1.1) rotate(-3deg); }
+
+h1 {
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+    background: linear-gradient(to right, #fff, #a5d8ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* 输入框通用样式 */
+.input-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.input-group input, select {
+    width: 100%;
+    padding: 15px 24px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50px;
+    color: #fff;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.input-group input:focus, select:focus {
+    background: rgba(0, 0, 0, 0.4);
+    border-color: var(--primary-color);
+    box-shadow: 0 0 15px rgba(79, 172, 254, 0.3);
+}
+
+.input-group input::placeholder { color: rgba(255, 255, 255, 0.4); }
+
+/* 验证码特殊样式适配 */
+.captcha-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+/* Django Simple Captcha 样式调整 */
+.captcha-wrapper input {
+    width: 60% !important; /* 覆盖上面的width: 100% */
+    padding: 15px 24px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50px;
+    color: #fff;
+    outline: none;
+}
+.captcha-wrapper img.captcha {
+    border-radius: 10px;
+    height: 48px;
+    cursor: pointer;
+}
+
+
+/* --- 按钮样式 --- */
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(45deg, #6c5b7b, #355c7d, #5f9ea0, #99b898, #e2b170, #c06c84, #6c5b7b);
+    background-size: 300%;
+    animation: foggyRainbow 15s ease infinite;
+    color: #ffffff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+    transition: all 0.3s ease;
+}
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+}
+button:active { transform: scale(0.97); }
+
+/* --- 底部右下角链接 --- */
+.card-footer {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end; /* 右对齐 */
+    align-items: center;
+    font-size: 0.9rem;
+}
+
+.footer-text {
+    color: rgba(255, 255, 255, 0.6);
+    margin-right: 8px;
+}
+
+.card-footer a {
+    color: var(--secondary-color);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s;
+    position: relative;
+}
+
+.card-footer a:hover {
+    color: #fff;
+    text-shadow: 0 0 8px var(--secondary-color);
+}
+
+/* 消息框 */
+.message-box { margin-top: 15px; min-height: 20px; }
+.message {
+    font-size: 0.85rem;
+    padding: 6px 12px;
+    border-radius: 15px;
+    background: rgba(0,0,0,0.4);
+    display: inline-block;
+    color: #ff5b5b; /* 默认错误颜色 */
+    border: 1px solid rgba(255, 91, 91, 0.3);
+}
+
+/* 动画定义 */
+@keyframes foggyRainbow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@keyframes breathe {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.1); }
+}
+@keyframes move-forever {
+    0% { transform: translate3d(-90px,0,0); }
+    100% { transform: translate3d(85px,0,0); }
+}
+@keyframes floatCard {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+@media (max-width: 768px) {
+    .waves-container { height: 40px; }
+    .login-card { width: 90%; padding: 30px 20px; }
+}

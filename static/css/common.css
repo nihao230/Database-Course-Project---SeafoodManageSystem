@@ -1,0 +1,279 @@
+/* ============================================
+   公共样式 - 统一三个页面的基础样式
+   ============================================ */
+
+/* 全局样式 */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    margin: 0;
+    padding: 20px 0;
+    background-attachment: fixed;
+}
+
+.main-container {
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 24px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
+    margin: 0 auto;
+    padding: 35px;
+    max-width: 1400px;
+    backdrop-filter: blur(10px);
+}
+
+/* ============================================
+   页头样式 - 统一风格
+   ============================================ */
+.page-header {
+    border-bottom: none;
+    padding-bottom: 20px;
+    margin-bottom: 0;
+    position: relative;
+}
+
+.page-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, transparent 100%);
+    border-radius: 3px;
+}
+
+.page-header h1 {
+    color: #333;
+    font-weight: 700;
+    font-size: 28px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.page-header h1 .logo-icon {
+    font-size: 32px;
+}
+
+.page-header small {
+    color: #667eea;
+    font-size: 15px;
+    font-weight: 400;
+    margin-left: 15px;
+}
+
+/* ============================================
+   导航栏样式 - 统一风格
+   ============================================ */
+.nav-section {
+    padding: 20px 0 25px;
+}
+
+.nav-pills {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-pills > li {
+    margin: 0;
+}
+
+.nav-pills > li > a {
+    color: #666;
+    border-radius: 30px;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid transparent;
+    background: #f5f5f5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-pills > li > a .glyphicon {
+    font-size: 13px;
+}
+
+.nav-pills > li > a:hover {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    color: #667eea;
+    border-color: rgba(102, 126, 234, 0.3);
+    transform: translateY(-2px);
+}
+
+.nav-pills > li.active > a,
+.nav-pills > li.active > a:hover,
+.nav-pills > li.active > a:focus {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+/* ============================================
+   用户菜单样式 - 下拉式菜单
+   ============================================ */
+.user-menu {
+    text-align: right;
+}
+
+.user-menu .dropdown {
+    display: inline-block;
+}
+
+.user-menu .btn-user {
+    border-radius: 30px;
+    padding: 10px 22px;
+    border: 2px solid #667eea;
+    color: #667eea;
+    background: white;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-menu .btn-user:hover,
+.user-menu .btn-user:focus,
+.user-menu .open .btn-user {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.user-menu .dropdown-menu {
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    border: none;
+    padding: 10px 0;
+    margin-top: 10px;
+    min-width: 180px;
+    animation: dropdownFadeIn 0.2s ease;
+}
+
+@keyframes dropdownFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.user-menu .dropdown-header {
+    padding: 10px 20px;
+    color: #667eea;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.user-menu .divider {
+    margin: 8px 0;
+    background-color: #eee;
+}
+
+.user-menu .dropdown-menu > li > a {
+    padding: 12px 20px;
+    color: #555;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.user-menu .dropdown-menu > li > a:hover {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.user-menu .dropdown-menu > li > a .glyphicon {
+    font-size: 13px;
+}
+
+/* 退出登录特殊样式 */
+.user-menu .logout-link {
+    color: #dc3545 !important;
+}
+
+.user-menu .logout-link:hover {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%) !important;
+    color: white !important;
+}
+
+/* ============================================
+   页脚样式 - 统一风格
+   ============================================ */
+.footer-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+    margin-top: 40px;
+}
+
+.footer-section p {
+    margin: 8px 0;
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.footer-section p:first-child {
+    font-weight: 600;
+    font-size: 15px;
+    opacity: 1;
+}
+
+/* ============================================
+   响应式设计
+   ============================================ */
+@media (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+    
+    .main-container {
+        padding: 20px;
+        border-radius: 16px;
+    }
+    
+    .page-header h1 {
+        font-size: 22px;
+    }
+    
+    .page-header small {
+        display: block;
+        margin-left: 0;
+        margin-top: 8px;
+    }
+    
+    .nav-pills {
+        flex-wrap: wrap;
+    }
+    
+    .nav-pills > li > a {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+    
+    .user-menu .btn {
+        padding: 7px 15px;
+        font-size: 13px;
+    }
+}

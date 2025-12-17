@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>晴海导航 | 注册</title>
+    <link rel="stylesheet" href="{% static 'css/login.style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="welcome-container">
+        <img src="{% static 'img/welcome.gif' %}" alt="Welcome" class="welcome-gif">
+    </div>
+
+    <div class="bg-layer"></div>
+    <div class="overlay-layer"></div>
+
+    <div class="login-card">
+        <div class="logo-container">
+            <img src="{% static 'img/smulogo.svg' %}" class="logo-img" alt="Logo" onerror="this.style.display='none'">
+        </div>
+        
+        <h1 id="form-title">注册账号</h1>
+
+        <form method="POST" action="/user/register/">
+            {% csrf_token %}
+
+            <div class="input-group">
+                <input type="text" name="user_name" placeholder="用户名 / Username" required autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <input type="email" name="email" placeholder="邮箱 / Email" required>
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="password1" placeholder="设置密码 / Password" required>
+            </div>
+            
+            <div class="input-group">
+                <input type="password" name="password2" placeholder="确认密码 / Confirm Password" required>
+            </div>
+
+            <!-- 验证码区域 -->
+            <div class="input-group captcha-wrapper">
+                {{ register_form.captcha }}
+            </div>
+
+            <button type="submit" id="submitBtn">立即注册</button>
+            
+            <div class="card-footer">
+                <span class="footer-text">已有账号?</span>
+                <a href="/user/login/">直接登录</a>
+            </div>
+
+        </form>
+
+        <div class="message-box">
+            {% if message %}
+                <div class="message">{{ message }}</div>
+            {% endif %}
+            {% if register_form.errors %}
+                {% for field in register_form %}
+                    {% for error in field.errors %}
+                        <div class="message">{{ error }}</div>
+                    {% endfor %}
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="waves-container">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+        viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+            <defs>
+                <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+            </defs>
+            <g class="parallax">
+                <use xlink:href="#gentle-wave" x="48" y="0" />
+                <use xlink:href="#gentle-wave" x="48" y="3" />
+                <use xlink:href="#gentle-wave" x="48" y="5" />
+                <use xlink:href="#gentle-wave" x="48" y="7" />
+            </g>
+        </svg>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,519 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能助手 | 晴海导航</title>
+    <!-- 引入核心库 -->
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1/css/bootstrap.min.css' %}">
+    <script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --accent-color: #667eea;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', "Microsoft YaHei", sans-serif;
+            background: linear-gradient(-45deg, #f093fb, #f5576c, #4facfe, #00f2fe);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            margin: 0;
+            padding-bottom: 30px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 主容器：玻璃拟态 */
+        .glass-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            margin: 30px auto;
+            max-width: 1000px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh; /* 固定高度，内部滚动 */
+        }
+
+        /* 顶部导航 */
+        .app-header {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            flex-shrink: 0;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            text-decoration: none;
+        }
+        
+        .brand-logo img {
+            height: 35px;
+        }
+
+        .nav-links a {
+            color: #666;
+            margin-left: 20px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--accent-color);
+        }
+
+        /* 聊天区域 */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+
+        /* 消息列表 */
+        .messages-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            scroll-behavior: smooth;
+        }
+
+        .message-row {
+            display: flex;
+            margin-bottom: 25px;
+            gap: 15px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .message-row.user-row {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .bot-avatar {
+            background: white;
+            border: 2px solid #eef0f5;
+        }
+
+        .user-avatar {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .bubble {
+            max-width: 75%;
+            padding: 16px 22px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .bot-bubble {
+            background: white;
+            color: #2c3e50;
+            border-top-left-radius: 4px;
+        }
+
+        .user-bubble {
+            background: var(--primary-gradient);
+            color: white;
+            border-top-right-radius: 4px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        /* 数据展示卡片 */
+        .data-card {
+            margin-top: 15px;
+            background: #fcfcfc;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .data-card-header {
+            padding: 10px 15px;
+            background: #f1f3f5;
+            font-weight: 600;
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .data-list-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .data-list-item:last-child { border-bottom: none; }
+        .data-list-item:hover { background: #f8f9ff; }
+
+        .item-main { font-weight: 500; color: #333; }
+        .item-sub { font-size: 12px; color: #888; margin-top: 2px; }
+        .tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+        .tag-green { background: #e6fffa; color: #2c7a7b; }
+        .tag-red { background: #fff5f5; color: #c53030; }
+
+        /* 输入区域 */
+        .input-area {
+            background: white;
+            padding: 20px 30px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .suggestion-chips {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            scrollbar-width: none;
+        }
+        
+        .suggestion-chips::-webkit-scrollbar { display: none; }
+
+        .chip {
+            background: #f0f2f5;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #555;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .chip:hover {
+            background: white;
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 50px;
+            border: 1px solid #eef0f5;
+            transition: all 0.3s;
+        }
+
+        .input-wrapper:focus-within {
+            background: white;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .chat-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 12px 20px;
+            font-size: 16px;
+            outline: none;
+            color: #333;
+        }
+
+        .send-btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05) rotate(10deg);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 加载动画 */
+        .typing-dots span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: #aaa;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .glass-container { margin: 0; border-radius: 0; height: 100vh; }
+            .app-header { padding: 15px; }
+            .messages-wrapper { padding: 15px; }
+            .bubble { max-width: 85%; padding: 12px 16px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="glass-container">
+        <!-- 头部 -->
+        <header class="app-header">
+            <a href="/home/homepage" class="brand-logo">
+                <span>🌊</span>
+                <span>晴海助手</span>
+            </a>
+            <nav class="nav-links">
+                <a href="/home/homepage">主页</a>
+                <a href="/seafood/foodpage">海产</a>
+                <a href="#" class="active">AI 助手</a>
+            </nav>
+        </header>
+
+        <!-- 聊天主区域 -->
+        <div class="chat-area">
+            <div class="messages-wrapper" id="chatBox">
+                <!-- 欢迎语 -->
+                <div class="message-row">
+                    <div class="avatar bot-avatar">🤖</div>
+                    <div class="bubble bot-bubble">
+                        你好呀！👋 我是你的智能数据助手。<br><br>
+                        我可以帮你：<br>
+                        🔍 <b>查询海产品</b>（如"未售出的虾"、"三月份的鱼"）<br>
+                        📊 <b>监测海洋污染</b>（如"上海附近的辐射值"）<br>
+                        📢 <b>搜索公告通知</b>（如"最近有什么通知"）<br><br>
+                        请直接告诉我你想了解什么吧！
+                    </div>
+                </div>
+            </div>
+
+            <!-- 输入区域 -->
+            <div class="input-area">
+                <div class="suggestion-chips">
+                    <div class="chip" onclick="fillInput('查询上海附近的污染数据')">📊 上海污染情况</div>
+                    <div class="chip" onclick="fillInput('帮我找一下未售出的带鱼')">🐟 未售出的带鱼</div>
+                    <div class="chip" onclick="fillInput('查看最近的公告通知')">📢 最近的通知</div>
+                    <div class="chip" onclick="fillInput('查询2025年12月的海产品')">📅 按月份查询</div>
+                </div>
+                
+                <form id="chatForm" class="input-wrapper" onsubmit="handleSend(event)">
+                    {% csrf_token %}
+                    <input type="text" id="userInput" class="chat-input" placeholder="输入你的问题..." autocomplete="off">
+                    <button type="submit" id="sendBtn" class="send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        function fillInput(text) {
+            userInput.value = text;
+            userInput.focus();
+        }
+
+        function scrollToBottom() {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function handleSend(e) {
+            e.preventDefault();
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            // 1. 显示用户消息
+            appendMessage('user', text);
+            userInput.value = '';
+            
+            // 2. 显示加载状态
+            const loadingId = appendLoading();
+            sendBtn.disabled = true;
+
+            try {
+                const response = await fetch('/aihelper/chat/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: `query=${encodeURIComponent(text)}`
+                });
+
+                const data = await response.json();
+                removeMessage(loadingId);
+                
+                // 3. 显示回复
+                if (data.type === 'data') {
+                    appendDataMessage(data);
+                } else {
+                    appendMessage('bot', data.message);
+                }
+
+            } catch (err) {
+                removeMessage(loadingId);
+                appendMessage('bot', '😵 网络好像开小差了，请稍后再试。');
+                console.error(err);
+            } finally {
+                sendBtn.disabled = false;
+                userInput.focus();
+            }
+        }
+
+        function appendMessage(role, html) {
+            const div = document.createElement('div');
+            div.className = `message-row ${role}-row`;
+            div.innerHTML = `
+                <div class="avatar ${role}-avatar">${role === 'bot' ? '🤖' : '<i class="fas fa-user"></i>'}</div>
+                <div class="bubble ${role}-bubble">${html}</div>
+            `;
+            chatBox.appendChild(div);
+            scrollToBottom();
+            return div.id = 'msg-' + Date.now();
+        }
+
+        function appendLoading() {
+            return appendMessage('bot', '<div class="typing-dots"><span></span><span></span><span></span></div>');
+        }
+
+        function removeMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function appendDataMessage(data) {
+            let content = `<div>${data.message}</div>`;
+            
+            if (data.data && data.data.length > 0) {
+                content += `<div class="data-card">`;
+                
+                if (data.result_type === 'products') {
+                    // 产品列表渲染
+                    content += `<div class="data-card-header"><i class="fas fa-fish"></i> 找到 ${data.count} 个相关产品</div>`;
+                    data.data.forEach(item => {
+                        const isSold = item.state === 1;
+                        content += `
+                            <div class="data-list-item" onclick="location.href='/seafood/product/${item.product_id}/'">
+                                <div>
+                                    <div class="item-main">${item.class_name} <small class="text-muted">(${item.quantity}kg)</small></div>
+                                    <div class="item-sub">📅 ${item.production_time}</div>
+                                </div>
+                                <span class="tag ${isSold ? 'tag-green' : 'tag-red'}">${isSold ? '已售出' : '待售中'}</span>
+                            </div>
+                        `;
+                    });
+                } else if (data.result_type === 'pollution') {
+                    // 污染数据渲染
+                    content += `<div class="data-card-header"><i class="fas fa-radiation"></i> 监测数据列表</div>`;
+                    data.data.forEach(item => {
+                        content += `
+                            <div class="data-list-item">
+                                <div>
+                                    <div class="item-main">辐射值: ${item.count}</div>
+                                    <div class="item-sub">📍 (${item.lat}, ${item.lng})</div>
+                                </div>
+                                <span class="tag tag-red">${item.date}</span>
+                            </div>
+                        `;
+                    });
+                    content += `<div class="data-list-item" style="justify-content:center;color:var(--accent-color)" onclick="location.href='/home/homepage/'">查看可视化地图 →</div>`;
+                } else if (data.result_type === 'notices') {
+                    // 公告渲染
+                    content += `<div class="data-card-header"><i class="fas fa-bullhorn"></i> 相关公告</div>`;
+                    data.data.forEach(item => {
+                        content += `
+                            <div class="data-list-item">
+                                <div>
+                                    <div class="item-main">${item.title}</div>
+                                    <div class="item-sub">${item.start_time}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                content += `</div>`;
+            }
+            
+            appendMessage('bot', content);
+        }
+    </script>
+</body>
+</html>
